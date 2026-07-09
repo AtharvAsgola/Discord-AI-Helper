@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord AI Helper</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="glow-orb"></div>
+            <h1>Discord AI</h1>
+            <p class="subtitle">Powered by Groq</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+            <button class="tab-btn" data-tab="settings">Settings</button>
+        </div>
+
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-card glass">
+                <div class="stats-icon">🪙</div>
+                <div class="stats-info">
+                    <h3>Token Usage</h3>
+                    <div class="token-count" id="tokenCount">0</div>
+                    <p class="token-subtitle">Total tokens consumed</p>
+                </div>
+            </div>
+            
+            <div class="info-card glass">
+                <div class="info-icon">✨</div>
+                <p>Open Discord and click the floating AI button in any channel to summarize the recent chat!</p>
+            </div>
+        </div>
+
+        <div id="settings" class="tab-content">
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="apiKey">Groq API Key</label>
+                    <a class="tutorial-link" href="https://console.groq.com/keys" target="_blank">Get Key ↗</a>
+                </div>
+                <p class="help-text">Your key is stored locally and securely.</p>
+                <input type="password" id="apiKey" placeholder="gsk_...">
+            </div>
+            
+            <div class="form-group">
+                <label for="modelSelect">AI Model</label>
+                <div class="select-wrapper">
+                    <select id="modelSelect">
+                        <option value="">Enter API Key to load models...</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button id="saveBtn" class="primary-btn">Save Settings</button>
+            <div id="saveStatus" class="status-msg"></div>
+        </div>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>

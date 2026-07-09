@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Discord AI Helper",
+  "version": "1.0",
+  "description": "Premium AI assistant for Discord, powered by Groq. Summarize chats instantly.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://*.discord.com/*",
+    "*://discord.com/*",
+    "https://api.groq.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.discord.com/*",
+        "*://discord.com/*"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ]
+}
