@@ -34,7 +34,7 @@
             
             <div class="info-card glass">
                 <div class="info-icon">✨</div>
-                <p>Open Discord and click the floating AI button in any channel to summarize the recent chat!</p>
+                <p>Open Discord and use the floating AI button or selection tooltip to interact!</p>
             </div>
         </div>
 
@@ -55,6 +55,27 @@
                         <option value="">Enter API Key to load models...</option>
                     </select>
                 </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="defaultTone">Default Draft Tone</label>
+                <div class="select-wrapper">
+                    <select id="defaultTone">
+                        <option value="Casual">Casual</option>
+                        <option value="Professional">Professional</option>
+                        <option value="Funny">Funny</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="defaultLanguage">Default Translation Language</label>
+                <input type="text" id="defaultLanguage" placeholder="e.g., Spanish, French">
+            </div>
+
+            <div class="form-group">
+                <label for="promptTemplates">Prompt Templates (Optional)</label>
+                <textarea id="promptTemplates" placeholder="Custom instructions to append..." rows="3"></textarea>
             </div>
             
             <button id="saveBtn" class="primary-btn">Save Settings</button>

@@ -16,12 +16,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // Elements
     const apiKeyInput = document.getElementById('apiKey');
     const modelSelect = document.getElementById('modelSelect');
+    const defaultToneSelect = document.getElementById('defaultTone');
+    const defaultLanguageInput = document.getElementById('defaultLanguage');
+    const promptTemplatesInput = document.getElementById('promptTemplates');
     const saveBtn = document.getElementById('saveBtn');
     const saveStatus = document.getElementById('saveStatus');
     const tokenCount = document.getElementById('tokenCount');
 
     // Load data
-    chrome.storage.local.get(['groqApiKey', 'selectedModel', 'totalTokensUsed'], (result) => {
+    chrome.storage.local.get(['groqApiKey', 'selectedModel', 'totalTokensUsed', 'defaultTone', 'defaultLanguage', 'promptTemplates'], (result) => {
         if (result.groqApiKey) {
             apiKeyInput.value = result.groqApiKey;
             fetchModelsAndPopulate(result.groqApiKey, result.selectedModel);
@@ -29,6 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (result.totalTokensUsed) {
             tokenCount.textContent = result.totalTokensUsed.toLocaleString();
         }
+        if (result.defaultTone) defaultToneSelect.value = result.defaultTone;
+        if (result.defaultLanguage) defaultLanguageInput.value = result.defaultLanguage;
+        if (result.promptTemplates) promptTemplatesInput.value = result.promptTemplates;
     });
 
     // Update tokens periodically if dashboard is open
@@ -47,7 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
         chrome.runtime.sendMessage({ action: 'fetchModels', apiKey }, (response) => {
             if (response && response.success) {
                 modelSelect.innerHTML = '';
-                // Filter for useful models (chat)
                 const models = response.models.filter(m => m.id.includes('llama') || m.id.includes('mixtral') || m.id.includes('gemma'));
                 models.sort((a, b) => a.id.localeCompare(b.id));
 
@@ -76,15 +81,24 @@ document.addEventListener('DOMContentLoaded', () => {
     saveBtn.addEventListener('click', () => {
         const apiKey = apiKeyInput.value.trim();
         const selectedModel = modelSelect.value;
+        const defaultTone = defaultToneSelect.value;
+        const defaultLanguage = defaultLanguageInput.value.trim();
+        const promptTemplates = promptTemplatesInput.value.trim();
 
         if (!apiKey) {
             showStatus('Please enter an API Key', 'error');
             return;
         }
 
-        chrome.storage.local.set({ groqApiKey: apiKey, selectedModel: selectedModel }, () => {
+        chrome.storage.local.set({ 
+            groqApiKey: apiKey, 
+            selectedModel: selectedModel,
+            defaultTone: defaultTone,
+            defaultLanguage: defaultLanguage,
+            promptTemplates: promptTemplates
+        }, () => {
             showStatus('Settings saved!', 'success');
-            // If model wasn't selected (e.g. first time saving key), fetch models
+            // If model wasn't selected, fetch models
             if (!selectedModel || modelSelect.options.length <= 1) {
                 fetchModelsAndPopulate(apiKey, '');
             }

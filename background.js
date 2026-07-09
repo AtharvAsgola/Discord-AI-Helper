@@ -9,10 +9,10 @@ async function fetchModels(apiKey) {
         throw new Error(err.error?.message || `HTTP error! status: ${response.status}`);
     }
     const data = await response.json();
-    return data.data; // List of models from Groq
+    return data.data; 
 }
 
-async function summarizeChat(apiKey, model, messagesText) {
+async function callGroq(apiKey, model, systemPrompt, userPrompt) {
     let retries = 3;
     let delay = 1000;
     while (retries > 0) {
@@ -26,8 +26,8 @@ async function summarizeChat(apiKey, model, messagesText) {
                 body: JSON.stringify({
                     model: model,
                     messages: [
-                        { role: 'system', content: 'You are a helpful AI assistant. Summarize the following chat conversation concisely, picking up on main themes, decisions, and any action items. Keep the tone helpful and professional.' },
-                        { role: 'user', content: messagesText }
+                        { role: 'system', content: systemPrompt },
+                        { role: 'user', content: userPrompt }
                     ]
                 })
             });
@@ -68,20 +68,58 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         fetchModels(request.apiKey)
             .then(models => sendResponse({ success: true, models }))
             .catch(error => sendResponse({ success: false, error: error.message }));
-        return true; // async
+        return true; 
     }
     
-    if (request.action === 'summarizeChat') {
-        chrome.storage.local.get(['groqApiKey', 'selectedModel'], (result) => {
-            if (!result.groqApiKey) {
-                sendResponse({ success: false, error: 'API Key not found. Please set it in the extension popup.' });
+    chrome.storage.local.get(['groqApiKey', 'selectedModel', 'defaultTone', 'defaultLanguage', 'promptTemplates'], (result) => {
+        if (!result.groqApiKey) {
+            sendResponse({ success: false, error: 'API Key not found. Please set it in the extension popup.' });
+            return;
+        }
+        
+        const apiKey = result.groqApiKey;
+        const model = result.selectedModel || 'llama3-8b-8192'; 
+        
+        let systemPrompt = '';
+        let userPrompt = request.text || '';
+        
+        const customInstructions = result.promptTemplates ? `\\n\\nUser Custom Instructions: ${result.promptTemplates}` : '';
+        
+        switch (request.action) {
+            case 'summarizeChat':
+                systemPrompt = 'You are a helpful AI assistant. Summarize the following chat conversation concisely, picking up on main themes, decisions, and any action items. Keep the tone helpful and professional.' + customInstructions;
+                break;
+            case 'tldr':
+                systemPrompt = 'You are a helpful AI assistant. Provide a very brief TL;DR of the new messages since the user last read the channel. Highlight anything urgent or directed at the user.' + customInstructions;
+                break;
+            case 'extractActions':
+                systemPrompt = 'Scan the following chat and extract any tasks, decisions, or deadlines into a clean list. If there are none, simply state that no action items were found.' + customInstructions;
+                break;
+            case 'vibeCheck':
+                systemPrompt = 'You are a tone analyzer. Evaluate the following drafted message. Does it sound harsh, unclear, or inappropriate? Give brief, constructive feedback on how it comes across. Suggestion only.' + customInstructions;
+                break;
+            case 'explainText':
+                systemPrompt = 'Explain the following message in plain English. If it contains slang, technical jargon, or inside jokes, break them down clearly.' + customInstructions;
+                break;
+            case 'translateText':
+                const lang = result.defaultLanguage || 'English';
+                systemPrompt = `Translate the following message into ${lang}. Maintain the original tone and intent. Only return the translation.` + customInstructions;
+                break;
+            case 'draftReply':
+                const tone = request.tone || result.defaultTone || 'Casual';
+                systemPrompt = `You are helping draft a reply for a Discord chat. Based on the context provided, write a response in a ${tone} tone. Return ONLY the drafted text, no explanations.` + customInstructions;
+                break;
+            default:
+                sendResponse({ success: false, error: 'Unknown action' });
                 return;
-            }
-            const model = result.selectedModel || 'llama3-8b-8192'; 
-            summarizeChat(result.groqApiKey, model, request.messages)
+        }
+
+        if (['summarizeChat', 'tldr', 'extractActions', 'vibeCheck', 'explainText', 'translateText', 'draftReply'].includes(request.action)) {
+            callGroq(apiKey, model, systemPrompt, userPrompt)
                 .then(summary => sendResponse({ success: true, summary }))
                 .catch(error => sendResponse({ success: false, error: error.message }));
-        });
-        return true; // async
-    }
+        }
+    });
+    
+    return true; 
 });
